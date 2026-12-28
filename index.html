@@ -1568,7 +1568,7 @@ function renderResumenNuevo(p){
   if(r2.childNodes.length)box.append(r2);
   var hj=tablas[p.id]&&tablas[p.id].hojas&&tablas[p.id].hojas['Personas'],bf=p.benef,tp=bf&&bf['Total de personas'];
   if(hj||(tp&&tp[1]>0)){var pp=el('div','panel col');pp.style.gap='12px';var ph=el('div','mhead');ph.append(el('h2',null,'Personas'));var lk=el('button','lnk','Ver el detalle');lk.type='button';lk.onclick=function(){irA('personas')};ph.append(lk);pp.append(ph);
-    if(hj&&hj.tiles&&hj.tiles.length){var kt=el('div','ks fix');hj.tiles.forEach(function(x){var d=document.createElement('button');d.type='button';d.style.setProperty('--c','var(--accent)');d.append(el('b',null,nf(x[1])),el('span',null,x[0]));kt.append(d)});pp.append(kt)}
+    if(hj&&tilesU(hj).length){var kt=el('div','ks fix');tilesU(hj).forEach(function(x){var d=document.createElement('button');d.type='button';d.style.setProperty('--c','var(--accent)');d.append(el('b',null,nf(x[1])),el('span',null,x[0]));kt.append(d)});pp.append(kt)}
     else if(tp&&tp[1]>0){var rw2=el('div','pers');rw2.append(el('b','pbig',nf(tp[1])),el('span','hint','de '+nf(tp[0])+' previstas'));pp.append(rw2)}
     var mu=bf&&bf['Mujeres'],ho=bf&&bf['Hombres'];
     if(!(mu&&ho)&&hj&&hj.bloques&&hj.bloques[0]){var rr={};hj.bloques[0].filas.forEach(function(f){rr[f[0]]=f});var ci=hj.bloques[0].cols.indexOf('Personas');if(rr['Mujeres']&&rr['Hombres']&&ci>0){mu=[0,rr['Mujeres'][ci]];ho=[0,rr['Hombres'][ci]]}}
@@ -1618,15 +1618,18 @@ function mapaBolivia(rows){
     t.setAttribute('x',c[0]+(iz?-(r+12):(r+12)));t.setAttribute('y',c[1]+11);t.setAttribute('text-anchor',iz?'end':'start');t.setAttribute('font-size','34');t.setAttribute('fill','#17191c');t.setAttribute('paint-order','stroke');t.setAttribute('stroke','#fff');t.setAttribute('stroke-width','7');
     var a=document.createElementNS(NS,'tspan');a.setAttribute('font-weight','700');a.textContent=nf(p[1]);var b2=document.createElementNS(NS,'tspan');b2.textContent=' '+p[0];t.append(a,b2);svg.append(t)});
   var w=el('div','mapawrap');w.append(svg);return w}
+function tilesU(hj){var r=[];(hj&&hj.tiles||[]).forEach(function(x){if(/^Participantes$/i.test(x[0]))r.push(['Participantes únicos',x[1]])});return r}
+function sinAsist(b){var k=[];b.cols.forEach(function(c,i){if(!/asistencia/i.test(c))k.push(i)});if(k.length===b.cols.length)return b;
+  return Object.assign({},b,{cols:k.map(function(i){return b.cols[i]}),filas:b.filas.map(function(f){return k.map(function(i){return f[i]})})})}
 function renderPersonas(p){
   var pn=$('pane-pers');pn.replaceChildren();
   var hj=tablas[p.id]&&tablas[p.id].hojas&&tablas[p.id].hojas['Personas'],bf=p.benef;
   var cab=el('div');cab.append(el('h2',null,'Beneficiarios'));pn.append(cab);
   if(hj){
-    if(hj.tiles&&hj.tiles.length){var kt=el('div','ks fix');hj.tiles.forEach(function(x){var d=document.createElement('button');d.type='button';d.style.setProperty('--c','var(--accent)');d.append(el('b',null,nf(x[1])),el('span',null,x[0]));kt.append(d)});pn.append(kt)}
+    if(tilesU(hj).length){var kt=el('div','ks fix');tilesU(hj).forEach(function(x){var d=document.createElement('button');d.type='button';d.style.setProperty('--c','var(--accent)');d.append(el('b',null,nf(x[1])),el('span',null,x[0]));kt.append(d)});pn.append(kt)}
     var cols=el('div','pcols');
     hj.bloques.forEach(function(b){
-      var sec=el('div','panel col pbl');sec.style.gap='10px';sec.append(el('h2',null,b.titulo));
+      b=sinAsist(b);var sec=el('div','panel col pbl');sec.style.gap='10px';sec.append(el('h2',null,b.titulo));
       var ix=function(n){return b.cols.indexOf(n)},iP=ix('Personas')>=0?ix('Personas'):ix('Participantes'),iM=ix('Mujeres'),iH=ix('Hombres');
       var datos=b.filas.filter(function(f){return String(f[0])!=='Total'}),mx=0;datos.forEach(function(f){mx=Math.max(mx,+f[iP]||0)});mx=mx||1;
       if(/departamento/i.test(b.titulo)&&iP>0){var mp=mapaBolivia(datos.map(function(f){return [f[0],f[iP]]}));if(mp)sec.append(mp)}
